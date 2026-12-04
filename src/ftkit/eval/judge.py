@@ -102,6 +102,8 @@ def judge_one(
         return Judgment(scores=parse_judgment(result.text))
     except (LLMError, ValueError) as exc:
         return Judgment(scores=None, error=f"{type(exc).__name__}: {exc}")
+    except Exception as exc:  # SDK auth/network/rate-limit errors: the judge must never lose predictions
+        return Judgment(scores=None, error=f"{type(exc).__name__}: {exc}")
 
 
 def aggregate(judgments: list[Judgment]) -> dict[str, float | int]:

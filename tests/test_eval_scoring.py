@@ -8,6 +8,7 @@ import pytest
 from ftkit.config import Config
 from ftkit.data.prep import run_prep
 from ftkit.data.sources import read_jsonl
+from ftkit.eval import runner
 from ftkit.eval.judge import (
     JUDGE_SCHEMA,
     Judgment,
@@ -157,3 +158,24 @@ def test_run_eval_requires_adapter_for_finetuned_arm(small_cfg: Config) -> None:
         run_eval(small_cfg, StubGenerator(has_adapter=False))
     out = run_eval(small_cfg, StubGenerator(has_adapter=False), arms=("base",))
     assert Path(out, "metrics.json").exists()
+
+
+def test_broken_judge_never_loses_predictions(small_cfg: Config) -> None:
+    """An SDK error (e.g. no API key) is recorded, the judge is dropped after a few calls,
+    and the predictions are still written."""
+
+    def no_key(*_: object, **__: object) -> str:
+        raise TypeError("Could not resolve authentication method")
+
+    run_prep(small_cfg)
+    judge = FakeProvider(responder=no_key)
+    out = run_eval(small_cfg, StubGenerator(), judge=judge)
+    assert len(judge.calls) == runner.JUDGE_FAIL_FAST
+    metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    for arm in ("base", "finetuned"):
+        assert metrics[arm]["judged"] == 0
+        assert metrics[arm]["judge_errors"] == min(small_cfg.eval.judge.max_examples, metrics[arm]["n"])
+    preds = list(read_jsonl(out / "predictions.jsonl"))
+    assert len(preds) == small_cfg.eval.max_examples
+    assert "TypeError" in preds[0]["judge_base"]["error"]
+    assert preds[-1]["judge_finetuned"]["error"].startswith("skipped")

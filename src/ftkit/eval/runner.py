@@ -84,6 +84,10 @@ def metrics_by_intent(examples: list[EvalExample]) -> dict[str, dict[str, Any]]:
     return {k: {m: v for m, v in compute_metrics(g).items() if m in keep} for k, g in sorted(groups.items())}
 
 
+# stop calling the judge if its first calls of the run all fail (bad key, no network)
+JUDGE_FAIL_FAST = 3
+
+
 def score(
     rows: list[dict[str, Any]],
     predictions: dict[str, list[str]],
@@ -92,17 +96,22 @@ def score(
 ) -> tuple[dict[str, Any], dict[str, list[Judgment]]]:
     metrics: dict[str, Any] = {}
     judgments: dict[str, list[Judgment]] = {}
+    judge_broken = False
     for arm, preds in predictions.items():
         examples = _examples(rows, preds)
         arm_metrics: dict[str, Any] = dict(compute_metrics(examples))
         arm_metrics["by_intent"] = metrics_by_intent(examples)
         if judge is not None:
-            judged = [
-                judge_one(
-                    judge, row["prompt"], row["completion"][-1]["content"], pred, bool(row.get("escalate"))
-                )
-                for row, pred in list(zip(rows, preds, strict=True))[:judge_max_examples]
-            ]
+            judged: list[Judgment] = []
+            for row, pred in list(zip(rows, preds, strict=True))[:judge_max_examples]:
+                if judge_broken:
+                    judged.append(Judgment(scores=None, error="skipped: judge failed on its first calls"))
+                    continue
+                gold = row["completion"][-1]["content"]
+                judged.append(judge_one(judge, row["prompt"], gold, pred, bool(row.get("escalate"))))
+                if not judgments and len(judged) == JUDGE_FAIL_FAST and all(j.error for j in judged):
+                    judge_broken = True
+                    print(f"[eval] judge failed {JUDGE_FAIL_FAST} times, skipping it: {judged[-1].error}")
             judgments[arm] = judged
             arm_metrics.update(aggregate(judged))
         metrics[arm] = arm_metrics
