@@ -1,0 +1,12 @@
+# Faster variant: Qwen2.5-0.5B-Instruct (Apache-2.0). About 3x quicker on a T4.
+extends: base.yaml
+run_name: qwen2.5-0.5b-support
+model:
+  base_model: Qwen/Qwen2.5-0.5B-Instruct
+  revision: 7ae557604adf67be50417f59c2c2f167def9a775   # pinned, license checked 2026-12-04
+train:
+  output_dir: outputs/qwen2.5-0.5b-support/adapter
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 2
+export:
+  merged_dir: outputs/qwen2.5-0.5b-support/merged

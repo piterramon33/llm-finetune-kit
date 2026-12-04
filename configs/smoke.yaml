@@ -1,0 +1,45 @@
+# Local CPU smoke run: proves every stage runs end to end. Numbers from it are meaningless.
+# Model: SmolLM2-135M-Instruct (Apache-2.0), plain LoRA in float32 on CPU, a handful of steps.
+extends: base.yaml
+run_name: smoke
+smoke: true
+data:
+  processed_dir: data/processed/smoke
+  raw_path: data/raw/smoke.jsonl
+  synthetic:
+    n_per_intent: 8
+model:
+  base_model: HuggingFaceTB/SmolLM2-135M-Instruct
+  revision: 12fd25f77366fa6b3b4b768ec3050bf629380bac   # pinned, license checked 2026-12-04
+  load_in_4bit: false
+  torch_dtype: float32
+  device: cpu
+lora:
+  r: 8
+  alpha: 16
+train:
+  output_dir: outputs/smoke/adapter
+  num_train_epochs: 1
+  max_steps: 6
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 1
+  max_length: 768
+  logging_steps: 1
+  eval_steps: 3
+  save_steps: 1000
+  gradient_checkpointing: false
+  optim: adamw_torch
+  fp16: false
+  max_eval_samples: 6
+eval:
+  max_examples: 6
+  max_new_tokens: 48
+  batch_size: 3
+  judge:
+    enabled: true
+    provider: fake             # offline placeholder scores, labelled as such in the results
+    max_examples: 6
+export:
+  merged_dir: outputs/smoke/merged
+  ollama_model_name: smoke-support
