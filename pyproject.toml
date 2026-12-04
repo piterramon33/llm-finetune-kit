@@ -18,9 +18,9 @@ dependencies = [
 # GPU/CPU training, evaluation generation, merging. bitsandbytes (4-bit QLoRA) is Linux/CUDA only.
 train = [
     "torch>=2.4",
-    "transformers>=4.51",
+    "transformers>=5.0",  # warmup_steps-as-ratio and the dtype= kwarg
     "peft>=0.15",
-    "trl>=0.20",
+    "trl>=1.0",
     "datasets>=3.0",
     "accelerate>=1.0",
     "sentencepiece>=0.2",

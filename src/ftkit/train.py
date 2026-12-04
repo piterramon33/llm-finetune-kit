@@ -123,7 +123,8 @@ def run_train(cfg: Config) -> Path:
         gradient_accumulation_steps=t.gradient_accumulation_steps,
         learning_rate=t.learning_rate,
         lr_scheduler_type=t.lr_scheduler_type,
-        warmup_ratio=t.warmup_ratio,
+        # transformers 5 folded warmup_ratio into warmup_steps: a value < 1 is a ratio
+        warmup_steps=t.warmup_ratio,
         weight_decay=t.weight_decay,
         max_length=t.max_length,
         completion_only_loss=True,
