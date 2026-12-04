@@ -14,8 +14,8 @@ first is used by default.
 | Store | Fictional "Lumen Goods" with a written policy (`src/ftkit/prompts.py`): 30-day returns, 5–7 business-day refunds, standard and express shipping, cancel/edit only before shipping, 7-day damage reports. |
 | Size | `n_per_intent` × 13 intents, deterministic for a given seed. Default: 120 × 13 = 1,560 before dedupe. |
 | Intents | `order_status` (single- and multi-turn), `return_request`, `refund_status`, `shipping_info`, `cancel_order`, `change_address`, `damaged_item`, `product_question`, `out_of_scope`, plus four that always escalate: `unauthorized_charge`, `human_request`, `legal_chargeback`, `safety_issue`. |
-| Escalation | About 30–40% of examples escalate. Some intents escalate only conditionally: an overdue refund, damage reported after 7 days, a product attribute missing from the catalog data ("when unsure"). Escalating replies end with `[ESCALATE: <reason>]`. |
-| Grounding | Order and product facts come from a per-conversation data block in the system prompt (simulating an order or catalog lookup). `facts` lists the substrings a correct reply must contain; evaluation reports `fact_recall`. |
+| Escalation | About 40% of examples escalate. Some intents escalate only conditionally: an overdue refund, damage reported after 7 days, a product attribute missing from the catalog data ("when unsure"). Escalating replies end with `[ESCALATE: <reason>]`. |
+| Grounding | Order and product facts come from a per-conversation data block in the system prompt (simulating an order or catalog lookup). The first customer message gets a random greeting and sign-off for variety. `facts` lists the substrings a correct reply must contain; evaluation reports `fact_recall`. |
 | Personal data | None. Order numbers, tracking numbers and amounts are random. Names, emails and addresses never appear. |
 
 ### Processing (`ftkit prep`)

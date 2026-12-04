@@ -23,6 +23,9 @@ CARRIERS = ["UPS", "FedEx", "USPS", "DHL"]
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 OPENERS = ["", "Thanks for reaching out! ", "Happy to help. ", "Thanks for your message. "]
 SORRY = ["I'm sorry about this. ", "I'm really sorry to hear that. ", "Sorry for the trouble. "]
+# Light, deterministic variation on the customer's first message (greetings, sign-offs).
+USER_PREFIXES = ["", "", "Hi, ", "Hello. ", "Hey there, ", "Good morning. ", "Hi team, "]
+USER_SUFFIXES = ["", "", " Thanks.", " Thank you!", " Please help.", " Thanks in advance.", " ASAP please."]
 
 PRODUCTS: list[dict[str, str]] = [
     {
@@ -229,7 +232,7 @@ def build_return(rng: random.Random, tid: str) -> _Draft:
     user = RETURN_PHRASES[idx].format(oid=oid, item=item)
     if days <= window:
         reply = rng.choice(OPENERS) + (
-            f"Your {item} was delivered {days} days ago, so it's within our {window}-day return "
+            f"Your {item} order was delivered {days} days ago, so it's within our {window}-day return "
             "window. Go to Orders > Return item, choose the item, and print the prepaid label. "
             "Please send it back unused in its original packaging. Once it reaches our warehouse, "
             f"your refund goes to the original payment method within "
@@ -238,7 +241,7 @@ def build_return(rng: random.Random, tid: str) -> _Draft:
         facts = ["Return item", f"{POLICY['refund_business_days']} business days"]
     else:
         reply = (
-            f"I'm sorry, but your {item} was delivered {days} days ago, which is outside our "
+            f"I'm sorry, but your {item} order was delivered {days} days ago, which is outside our "
             f"{window}-day return window, so it isn't eligible for a standard return. If the item "
             f"is defective, it may still be covered by the product warranty."
         )
@@ -597,6 +600,13 @@ def _templates() -> dict[str, tuple[list[str], Builder]]:
 INTENTS = sorted(_templates())
 
 
+def _decorate(rng: random.Random, text: str) -> str:
+    prefix = rng.choice(USER_PREFIXES)
+    if prefix.endswith(", ") and text[:1].isupper() and not text[:2].isupper():
+        text = text[0].lower() + text[1:]
+    return f"{prefix}{text}{rng.choice(USER_SUFFIXES)}"
+
+
 def generate(
     n_per_intent: int = 120, seed: int = 42, store_name: str = DEFAULT_STORE_NAME
 ) -> Iterator[Conversation]:
@@ -607,7 +617,9 @@ def generate(
             tid = template_ids[i % len(template_ids)]
             draft = builder(rng, tid)
             messages = [Message(role="system", content=build_system_prompt(store_name, draft.context))]
-            for u, a in zip(draft.user_turns, draft.assistant_turns, strict=True):
+            for turn, (u, a) in enumerate(zip(draft.user_turns, draft.assistant_turns, strict=True)):
+                if turn == 0:
+                    u = _decorate(rng, u)
                 messages.append(Message(role="user", content=u))
                 messages.append(Message(role="assistant", content=a.strip()))
             yield Conversation(
