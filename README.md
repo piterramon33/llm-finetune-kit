@@ -159,7 +159,7 @@ Environment: Python 3.12.16, torch 2.15.0+cpu, transformers 5.24.1, peft 0.22.0,
 | Training | `ftkit train -c configs/smoke.yaml` | 6 LoRA steps in float32 on CPU, about 3.5 minutes; adapter, `metrics.jsonl` and `train_summary.json` written |
 | Evaluation | `ftkit eval -c configs/smoke.yaml` | Base and fine-tuned arms on 6 test rows with the offline fake judge; `eval/results/smoke_<utc>/` written |
 | Export | `ftkit export -c configs/smoke.yaml` | Merged model and Ollama `Modelfile` written; GGUF commands printed (GGUF is disabled in the smoke config and llama.cpp was not built) |
-| Serving | `HFGenerator` + FastAPI `TestClient`, `build_demo` | `/health` and `/v1/compare` answered with the real adapter; the Gradio app built (not launched in a browser) |
+| Serving | `ftkit serve -c configs/smoke.yaml` + curl; `build_demo` | uvicorn served `/health` and `/v1/chat` with the real adapter, and `/v1/compare` passed through `TestClient`; the Gradio app built but was not opened in a browser |
 
 As expected, a 135M model after 6 steps mostly echoes or loops, and the base and fine-tuned replies are nearly identical. Downloading the 270 MB model took longer than the run itself on a slow connection.
 
