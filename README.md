@@ -54,7 +54,7 @@ flowchart LR
 | Default base model | [`Qwen/Qwen2.5-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) @ `989aa79` | Apache-2.0 | `LICENSE` file in the model repo + card metadata |
 | Fast variant | [`Qwen/Qwen2.5-0.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) @ `7ae5576` | Apache-2.0 | `LICENSE` file in the model repo + card metadata |
 | CPU smoke-test model | [`HuggingFaceTB/SmolLM2-135M-Instruct`](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) @ `12fd25f` | Apache-2.0 | Card metadata + License section |
-| Default dataset | Synthetic generator in `src/ftkit/data/synth.py` | Same as this repo (TBD) | Written for this repo; no third-party data |
+| Default dataset | Synthetic generator in `src/ftkit/data/synth.py` | Same as this repo (MIT) | Written for this repo; no third-party data |
 | Optional dataset | `bitext/Bitext-retail-ecommerce-llm-chatbot-training-dataset` | CDLA-Sharing-1.0 | Not committed; see [`DATA_CARD.md`](DATA_CARD.md) for the clause-by-clause analysis |
 
 Apache-2.0 allows commercial use, modification and redistribution of fine-tuned weights, provided you keep the license and NOTICE and state your changes. Deliberately **not** used: `Qwen2.5-3B` (Qwen Research license, non-commercial) and gated Llama and Gemma models (custom licenses with extra terms). Revisions are pinned in `configs/*.yaml`, so a later license change upstream does not silently change what you train on.
@@ -201,4 +201,4 @@ A Pro edition with more features is planned: [Novara store (link coming soon)](#
 
 ## License
 
-License: TBD. Base models and datasets keep their own licenses (see [Licensing](#licensing-checked-2026-12-04) and [`DATA_CARD.md`](DATA_CARD.md)).
+MIT. See [LICENSE](LICENSE). Base models and datasets keep their own licenses (see [Licensing](#licensing-checked-2026-12-04) and [`DATA_CARD.md`](DATA_CARD.md)).
