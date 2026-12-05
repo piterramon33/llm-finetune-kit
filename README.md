@@ -64,7 +64,7 @@ Apache-2.0 allows commercial use, modification and redistribution of fine-tuned 
 1. Open [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb) in Google Colab and choose **Runtime > Change runtime type > T4 GPU**.
 2. Set `REPO_URL` in the first code cell (or upload a zip of this repo).
 3. Optional: add an `ANTHROPIC_API_KEY` Colab secret to enable the LLM judge.
-4. **Runtime > Run all.** The notebook runs `ftkit prep → train → eval → export → demo`, then zips the adapter and results for download.
+4. **Runtime > Run all.** The notebook runs `ftkit prep → train → eval → export`, zips the adapter and results for download, then starts the demo (that last cell keeps running until you stop it).
 
 ## Quickstart: local
 
