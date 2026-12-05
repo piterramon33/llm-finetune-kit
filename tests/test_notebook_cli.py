@@ -38,7 +38,7 @@ def test_notebook_is_valid_json_with_outputs_cleared() -> None:
 
 def test_notebook_covers_every_pipeline_stage() -> None:
     used = {shlex.split(c)[1] for c in notebook_cli_commands()}
-    assert {"prep", "train", "eval", "export", "demo"} <= used
+    assert {"prep", "train", "eval", "export", "card", "demo"} <= used
 
 
 @pytest.mark.parametrize("command", notebook_cli_commands())

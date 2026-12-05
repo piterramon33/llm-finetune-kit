@@ -1,6 +1,7 @@
 # Model card: `<run_name>` (template)
 
-> Fill this in from a real training run. Copy numbers only from `eval/results/<run>/metrics.json`
+> Fill this in from a real training run: `ftkit card -c <config>` writes a filled-in copy to
+> `eval/results/<run>/MODEL_CARD.md`. By hand, copy numbers only from `eval/results/<run>/metrics.json`
 > and keep the run folder name next to them. Leave a field as "not measured" rather than guessing.
 
 ## Summary

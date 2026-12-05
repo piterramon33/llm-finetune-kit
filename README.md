@@ -64,7 +64,7 @@ Apache-2.0 allows commercial use, modification and redistribution of fine-tuned 
 1. Open [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb) in Google Colab and choose **Runtime > Change runtime type > T4 GPU**.
 2. Set `REPO_URL` in the first code cell (or upload a zip of this repo).
 3. Optional: add an `ANTHROPIC_API_KEY` Colab secret to enable the LLM judge.
-4. **Runtime > Run all.** The notebook runs `ftkit prep → train → eval → export`, zips the adapter and results for download, then starts the demo (that last cell keeps running until you stop it).
+4. **Runtime > Run all.** The notebook runs `ftkit prep → train → eval → export → card`, zips the adapter and results (with the filled-in model card) for download, then starts the demo (that last cell keeps running until you stop it).
 
 ## Quickstart: local
 
@@ -109,6 +109,7 @@ Every command takes `-c <config>` and any number of `--set key.path=value` overr
 | `ftkit train` | QLoRA (GPU) or LoRA (CPU) → adapter, `metrics.jsonl`, `train_summary.json` |
 | `ftkit eval [--judge] [--arms base,finetuned]` | Base vs fine-tuned on the test split → `eval/results/<run>/` |
 | `ftkit export [--gguf] [--skip-merge]` | Merge adapter → fp16 model; optional GGUF + Ollama `Modelfile` |
+| `ftkit card [--results DIR] [--out FILE]` | Fill in `MODEL_CARD.md` from the latest eval results and the training summary → `<results>/MODEL_CARD.md` |
 | `ftkit serve` | FastAPI on `serve.host:serve.port` |
 | `ftkit demo [--share]` | Gradio side-by-side demo |
 | `ftkit pipeline` | `prep → train → eval → export` in one go |
@@ -145,7 +146,7 @@ Only needed for the optional LLM judge. Copy `.env.example` to `.env` or export 
 
 ## Results
 
-Each eval run writes `meta.json` (git SHA, pinned model revision, config, smoke and judge flags), `metrics.json`, `predictions.jsonl` and `report.md`. The format is documented in [`eval/results/README.md`](eval/results/README.md). Fill in [`MODEL_CARD.md`](MODEL_CARD.md) from a real run.
+Each eval run writes `meta.json` (git SHA, pinned model revision, config, smoke and judge flags), `metrics.json`, `predictions.jsonl` and `report.md`. The format is documented in [`eval/results/README.md`](eval/results/README.md). `ftkit card -c <config>` turns a real run into a filled-in model card (`<results>/MODEL_CARD.md`, following the [`MODEL_CARD.md`](MODEL_CARD.md) template): it copies the numbers, leaves out scores from the fake judge or a judge that scored nothing, and writes "not measured" for anything the run did not record. Only the weights' license is left for you to choose.
 
 **No metrics are reported here yet.** Only the CPU smoke run (SmolLM2-135M, 6 steps) has been executed; its numbers prove the plumbing works and nothing else.
 
