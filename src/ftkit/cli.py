@@ -1,6 +1,7 @@
 """Command-line entry point: ``ftkit <command> -c configs/<name>.yaml [--set key.path=value ...]``.
 
-Commands: synth, prep, train, eval, export, serve, demo, pipeline (prep -> train -> eval -> export).
+Commands: synth, prep, train, eval, export, card, serve, demo,
+pipeline (prep -> train -> eval -> export).
 The Colab notebook calls exactly these commands.
 """
 
@@ -118,6 +119,12 @@ def cmd_demo(cfg: Config, args: argparse.Namespace) -> None:
     build_demo(generator, cfg.data.synthetic.store_name).launch(share=args.share)
 
 
+def cmd_card(cfg: Config, args: argparse.Namespace) -> None:
+    from ftkit.card import run_card
+
+    print(f"[card] model card written to {run_card(cfg, args.results, args.out)}")
+
+
 def cmd_pipeline(cfg: Config, args: argparse.Namespace) -> None:
     cmd_prep(cfg, argparse.Namespace(no_tokenizer=False))
     cmd_train(cfg, args)
@@ -189,6 +196,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--adapter")
     p.add_argument("--share", action="store_true", help="create a public Gradio link (Colab)")
     p.set_defaults(func=cmd_demo)
+
+    p = sub.add_parser("card", parents=[common], help="fill in MODEL_CARD.md from the latest eval results")
+    p.add_argument("--results", help="eval results dir (default: the latest one for this run_name)")
+    p.add_argument("--out", help="output file (default: <results>/MODEL_CARD.md)")
+    p.set_defaults(func=cmd_card)
 
     p = sub.add_parser("pipeline", parents=[common], help="prep -> train -> eval -> export")
     p.add_argument("--skip-export", action="store_true")

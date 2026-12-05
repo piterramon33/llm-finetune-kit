@@ -33,6 +33,12 @@ def _metrics_callback(path: Path) -> Any:
     return JsonlMetrics()
 
 
+def _gpu_name() -> str | None:
+    import torch
+
+    return torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+
+
 def load_base_for_training(cfg: Config, device: str) -> Any:
     import torch
     from transformers import AutoModelForCausalLM
@@ -168,6 +174,7 @@ def run_train(cfg: Config) -> Path:
         "git_sha": git_sha(),
         "smoke": cfg.smoke,
         "device": device,
+        "gpu": _gpu_name() if on_gpu else None,
         "base_model": cfg.model.base_model,
         "revision": cfg.model.revision,
         "quantized_4bit": cfg.model.load_in_4bit and device == "cuda",
