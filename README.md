@@ -131,7 +131,12 @@ The system prompt (store policy) is built on the server; clients cannot override
 
 ## Environment variables
 
-Only needed for the optional LLM judge. Copy `.env.example` to `.env` or export them.
+Only needed for the optional LLM judge. `ftkit` reads them from the environment and does not load `.env` by itself. Export them in your shell, or copy `.env.example` to `.env`, fill it in and load it when you run a command:
+
+```bash
+uv run --no-sync --env-file .env ftkit eval -c configs/base.yaml --judge   # any OS, with uv
+set -a; source .env; set +a                                               # or bash/zsh, for the whole session
+```
 
 | Variable | Default | Purpose |
 |---|---|---|
